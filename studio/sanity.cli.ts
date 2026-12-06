@@ -5,4 +5,5 @@ export default defineCliConfig({
     projectId: 'iqvmrid9',
     dataset: 'production',
   },
+  studioHost: 'ptca-blog',
 })
