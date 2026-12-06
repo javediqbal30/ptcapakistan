@@ -7,18 +7,20 @@ const studioDir = path.join(root, 'studio');
 const studioDist = path.join(studioDir, 'dist');
 const outDir = path.join(root, 'dist', 'studio');
 
-const run = (cmd, cwd) => execSync(cmd, { cwd, stdio: 'inherit', shell: true });
+const run = (cmd, cwd) => execSync(cmd, { cwd, stdio: 'inherit', shell: true, env: { ...process.env, CI: '1' } });
 
 if (!existsSync(studioDir)) {
   console.error('studio/ folder not found');
   process.exit(1);
 }
 
+console.log('Building Sanity Studio...');
 if (!existsSync(path.join(studioDir, 'node_modules'))) {
-  run('npm install', studioDir);
+  run('npm install --no-audit --no-fund', studioDir);
 }
 
-run('npx sanity build dist --yes', studioDir);
+// Use local sanity binary to avoid npx fetching latest mismatched version.
+run('npx --no-install sanity build dist --yes', studioDir);
 
 rmSync(outDir, { recursive: true, force: true });
 mkdirSync(path.dirname(outDir), { recursive: true });
