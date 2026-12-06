@@ -19,8 +19,7 @@ if (!existsSync(path.join(studioDir, 'node_modules'))) {
   run('npm install --no-audit --no-fund', studioDir);
 }
 
-// Use local sanity binary to avoid npx fetching latest mismatched version.
-run('npx --no-install sanity build dist --yes', studioDir);
+run('npm run build -- --yes', studioDir);
 
 rmSync(outDir, { recursive: true, force: true });
 mkdirSync(path.dirname(outDir), { recursive: true });
