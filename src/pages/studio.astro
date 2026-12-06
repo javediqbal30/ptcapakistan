@@ -1,0 +1,20 @@
+﻿---
+const studioUrl = import.meta.env.PUBLIC_SANITY_STUDIO_URL ?? 'https://ptca-blog.sanity.studio/';
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta http-equiv="refresh" content={`0;url=${studioUrl}`} />
+    <link rel="canonical" href={studioUrl} />
+    <title>PTCA Studio</title>
+  </head>
+  <body>
+    <p>Redirecting to <a href={studioUrl}>PTCA Studio</a>...</p>
+    <script define:vars={{ studioUrl }}>
+      window.location.replace(studioUrl);
+    </script>
+  </body>
+</html>

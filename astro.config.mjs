@@ -1,4 +1,4 @@
-// @ts-check
+﻿// @ts-check
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import cloudflare from '@astrojs/cloudflare';
@@ -51,7 +51,7 @@ export default defineConfig({
   integrations: [
     sitemap({
       // Keep low-value utility routes out of the sitemap.
-      filter: (page) => !page.includes('/thank-you/') && !page.includes('/404'),
+      filter: (page) => !page.includes('/thank-you/') && !page.includes('/404') && !page.includes('/studio/'),
       changefreq: 'weekly',
       lastmod: new Date(),
       // Hint crawlers about relative importance of page types.
