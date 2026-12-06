@@ -7,13 +7,15 @@
   "scripts": {
     "dev": "node -r ./scripts/preload-env.mjs node_modules/astro/astro.js dev",
     "start": "node -r ./scripts/preload-env.mjs node_modules/astro/astro.js dev",
-    "build": "astro build && node scripts/add-assetsignore.mjs",
+    "build": "astro build && node scripts/build-studio.mjs && node scripts/add-assetsignore.mjs",
+    "build:site": "astro build && node scripts/add-assetsignore.mjs",
+    "build:studio": "node scripts/build-studio.mjs",
     "preview": "astro preview",
     "check": "astro check",
     "astro": "astro",
     "assets": "node scripts/generate-brand-assets.mjs",
     "db:migrate": "node scripts/db-migrate.mjs",
-    "deploy": "astro build && wrangler deploy"
+    "deploy": "npm run build && wrangler deploy"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^12.6.13",

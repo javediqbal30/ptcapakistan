@@ -51,7 +51,7 @@ export default defineConfig({
   integrations: [
     sitemap({
       // Keep low-value utility routes out of the sitemap.
-      filter: (page) => !page.includes('/thank-you/') && !page.includes('/404') && !page.includes('/studio/'),
+      filter: (page) => !page.includes('/thank-you/') && !page.includes('/404'),
       changefreq: 'weekly',
       lastmod: new Date(),
       // Hint crawlers about relative importance of page types.
@@ -73,3 +73,4 @@ export default defineConfig({
     breakpoints: [640, 960, 1280],
   },
 });
+
