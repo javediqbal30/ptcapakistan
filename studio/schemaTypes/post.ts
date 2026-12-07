@@ -1,4 +1,6 @@
 import { defineType, defineField, defineArrayMember } from 'sanity';
+import { ThListIcon } from '@sanity/icons';
+import { TableInput } from '../components/TableInput';
 
 /**
  * Sanity data model for the PTCA blog.
@@ -115,17 +117,19 @@ export const post = defineType({
           ],
         }),
 
-        // Table block: editor adds rows and chooses cell counts per row.
+        // Table block: pick rows × columns, then type into a spreadsheet-like
+        // grid (see studio/components/TableInput.tsx).
         defineArrayMember({
           name: 'tableBlock',
           title: 'Table',
           type: 'object',
+          icon: ThListIcon,
           fields: [
-            { name: 'caption', type: 'string', title: 'Caption (optional)' },
             {
               name: 'rows',
-              title: 'Rows (first row is the header; add as many cells per row as you need)',
+              title: 'Table',
               type: 'array',
+              components: { input: TableInput },
               of: [
                 {
                   type: 'object',
@@ -141,11 +145,26 @@ export const post = defineType({
                 },
               ],
             },
+            {
+              name: 'hasHeader',
+              title: 'First row is the header',
+              description: 'Shows the first row in bold green on the website.',
+              type: 'boolean',
+              initialValue: true,
+            },
+            { name: 'caption', type: 'string', title: 'Caption (optional)', description: 'Short note shown under the table, e.g. "Source: Finance Act 2025".' },
           ],
           preview: {
-            select: { rows: 'rows' },
-            prepare({ rows }: any) {
-              return { title: `Table (${rows?.length ?? 0} rows)` };
+            select: { rows: 'rows', caption: 'caption' },
+            prepare({ rows, caption }: any) {
+              const list = (rows ?? []) as { cells?: string[] }[];
+              const cols = Math.max(0, ...list.map((r) => r.cells?.length ?? 0));
+              const head = list[0]?.cells?.filter(Boolean).join(' · ');
+              return {
+                title: caption || head || 'Table',
+                subtitle: list.length ? `Table · ${list.length} rows × ${cols} columns` : 'Empty table: click to choose size',
+                media: ThListIcon,
+              };
             },
           },
         }),

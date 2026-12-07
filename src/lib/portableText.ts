@@ -53,10 +53,13 @@ function renderTable(value: any): string {
   const rows: { cells?: string[] }[] = value?.rows ?? [];
   if (!rows.length) return '';
   const caption = value?.caption ? `<caption>${escape(value.caption)}</caption>` : '';
-  const [head, ...rest] = rows;
-  const toCells = (row: { cells?: string[] }, tag: string) =>
-    (row.cells ?? []).map((cell) => `<${tag}>${escape(cell)}</${tag}>`).join('');
-  const headHtml = `<thead><tr>${toCells(head, 'th')}</tr></thead>`;
+  // Pad every row to the widest one so the grid never has holes.
+  const cols = Math.max(...rows.map((r) => r.cells?.length ?? 0));
+  const hasHeader = value?.hasHeader !== false;
+  const [head, ...rest] = hasHeader ? rows : [undefined, ...rows];
+  const toCells = (row: { cells?: string[] } | undefined, tag: string) =>
+    Array.from({ length: cols }, (_, i) => `<${tag}>${escape(row?.cells?.[i] ?? '')}</${tag}>`).join('');
+  const headHtml = hasHeader ? `<thead><tr>${toCells(head, 'th')}</tr></thead>` : '';
   const bodyHtml = `<tbody>${rest
     .map((row) => `<tr>${toCells(row, 'td')}</tr>`)
     .join('')}</tbody>`;
