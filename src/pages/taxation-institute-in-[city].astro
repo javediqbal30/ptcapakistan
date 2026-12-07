@@ -1,0 +1,292 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumbs from '@components/ui/Breadcrumbs.astro';
+import CourseCard from '@components/ui/CourseCard.astro';
+import Accordion from '@components/ui/Accordion.astro';
+import CtaBanner from '@components/ui/CtaBanner.astro';
+import LatestPosts from '@components/blog/LatestPosts.astro';
+import { getPublishedCourses, coursePath } from '@lib/content';
+import { getCityPages, type CityPageModel } from '@lib/cityPages';
+import { cityPath } from '@data/cities';
+import { whatsappLink } from '@data/site';
+import { breadcrumbSchema, courseSchema, faqSchema, webPageSchema } from '@lib/schema';
+
+/**
+ * Reusable location landing page. One template, content from
+ * src/data/cityPages.ts; metadata validated in src/lib/cityPages.ts.
+ */
+export function getStaticPaths() {
+  return getCityPages().map((page) => ({ params: { city: page.city.slug }, props: { page } }));
+}
+
+interface Props {
+  page: CityPageModel;
+}
+
+const { page } = Astro.props;
+const { city, province, content } = page;
+const name = city.name;
+
+const courses = await getPublishedCourses();
+const byId = (id: string) => courses.find((c) => c.id === id);
+const taxCourses = ['advanced-taxation-litigation-course', 'sales-tax-course-pakistan', 'foundation-tax-corporate-course']
+  .map(byId)
+  .filter((c): c is NonNullable<typeof c> => Boolean(c));
+const corporateCourses = ['company-secretary-course-pakistan', 'intellectual-property-course-pakistan', 'chrp-hr-course-karachi']
+  .map(byId)
+  .filter((c): c is NonNullable<typeof c> => Boolean(c));
+
+const skills = [
+  { title: 'FBR IRIS portal', text: 'Navigate IRIS for registration, returns and notices.' },
+  { title: 'Income tax compliance', text: 'Core income tax filing and compliance work under the Income Tax Ordinance, 2001.' },
+  { title: 'Sales tax returns', text: 'Monthly returns, Annexure C, invoicing and records.' },
+  { title: 'NTN & STRN registration', text: 'Register taxpayers for income tax and sales tax.' },
+  { title: 'Withholding tax', text: 'Deductions, withholding agents and statements.' },
+  { title: 'Notices, audits & appeals', text: 'Reply to notices and draft grounds of appeal.' },
+  { title: 'SECP company registration', text: 'Incorporation and statutory corporate filings.' },
+  { title: 'Corporate documentation', text: 'Board resolutions, minutes and secretarial records.' },
+];
+
+const audiences = ['Students', 'Fresh graduates', 'Accountants', 'Business owners', 'Lawyers & advocates', 'Working professionals'];
+
+const crumbs = [
+  { name: 'Home', path: '/' },
+  { name: 'Taxation Training Across Pakistan', path: '/taxation-training-pakistan/' },
+  { name: page.breadcrumbTitle, path: page.path },
+];
+
+const waMessage = `Hi PTCA, I am in ${name} and would like details of your taxation courses.`;
+
+const schemaNodes = [
+  webPageSchema({ path: page.path, name: page.title, description: page.description, cityName: name }),
+  breadcrumbSchema(crumbs),
+  faqSchema(page.faqs),
+  ...[...taxCourses, ...corporateCourses].map((course) =>
+    courseSchema({
+      title: course.data.title,
+      summary: course.data.summary,
+      path: coursePath(course),
+      durationISO: course.data.durationISO,
+      modes: course.data.modes,
+      certificateName: course.data.certificateName,
+      outcomes: course.data.outcomes ?? [],
+    }),
+  ),
+];
+---
+
+<BaseLayout
+  seo={{ title: page.title, bareTitle: true, description: page.description, canonical: page.path }}
+  schemaNodes={schemaNodes}
+>
+  <section class="city-hero">
+    <div class="container">
+      <Breadcrumbs items={crumbs} />
+      <div class="city-hero__grid">
+        <div>
+          <span class="city-hero__eyebrow">{province.name} · {content.campus ? 'Campus city' : 'Online & hybrid'}</span>
+          <h1>{page.h1}</h1>
+          <p class="city-hero__lead">{content.lead}</p>
+          <div class="city-hero__actions">
+            <a class="btn btn--primary btn--lg" href="/courses/">Explore courses</a>
+            <a class="btn btn--whatsapp btn--lg" href={whatsappLink(waMessage)} target="_blank" rel="noopener noreferrer">WhatsApp admissions</a>
+          </div>
+        </div>
+        <aside class="city-facts" aria-label={`PTCA at a glance for ${name}`}>
+          <p class="city-facts__title">At a glance</p>
+          <dl>
+            <div>
+              <dt>Learning modes</dt>
+              <dd>{content.campus ? 'Physical, online & hybrid' : 'Live online & hybrid'}</dd>
+            </div>
+            <div>
+              <dt>Campus</dt>
+              <dd>{content.campus ? 'PECHS Block 6, Karachi' : 'Karachi only (no branch in ' + name + ')'}</dd>
+            </div>
+            <div>
+              <dt>Focus</dt>
+              <dd>Income tax, sales tax, litigation, corporate law</dd>
+            </div>
+            <div>
+              <dt>Practical tools</dt>
+              <dd>FBR IRIS, SECP filings</dd>
+            </div>
+          </dl>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="section city-section">
+    <div class="container city-narrow">
+      <h2>How should students in {name} choose a taxation institute?</h2>
+      <p>
+        Pakistan has no official ranking of taxation institutes, so judge any institute - PTCA included -
+        against clear criteria. For learners in {name}, the questions that matter most are:
+      </p>
+      <ul class="city-checklist">
+        <li><strong>Current law:</strong> is the course taught against the latest Finance Act and FBR notifications?</li>
+        <li><strong>Practice, not just theory:</strong> will you work on FBR IRIS, returns, notices and appeals?</li>
+        <li><strong>Mentors:</strong> are classes led by people who practise tax and corporate law?</li>
+        <li><strong>Access from {name}:</strong> {content.campus ? 'can you attend in person when you need to?' : 'are live online or hybrid classes available, since travel to another city is not practical every week?'}</li>
+        <li><strong>Transparency:</strong> are duration, fee and the certificate stated clearly before you pay?</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section--soft city-section">
+    <div class="container">
+      <div class="city-head">
+        <h2>Why choose PTCA for tax and corporate training?</h2>
+        <p>What PTCA offers learners in {name}, stated plainly.</p>
+      </div>
+      <div class="city-features">
+        <div><h3>Practical by design</h3><p>Courses are built around real filings, notices and corporate documents rather than theory alone.</p></div>
+        <div><h3>Practising mentors</h3><p>Classes are led by professionals who work in taxation, litigation and corporate compliance. <a href="/mentors/">Meet the mentors</a>.</p></div>
+        <div><h3>Career-focused</h3><p>Each course targets skills used in tax firms, corporate finance teams and law chambers.</p></div>
+        <div><h3>Flexible modes</h3><p>{content.campus ? 'Physical classes in Karachi, plus live online and hybrid options.' : `Live online and hybrid batches so learners in ${name} can study without relocating.`}</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section city-section" id="courses">
+    <div class="container">
+      <div class="city-head">
+        <h2>Which taxation courses can students in {name} join?</h2>
+        <p>Three taxation programmes, from first principles to litigation. All are open to learners in {name}.</p>
+      </div>
+      <div class="city-courses">
+        {taxCourses.map((course) => <CourseCard course={course} />)}
+      </div>
+
+      <div class="city-head" style="margin-top:var(--space-9)">
+        <h2>Corporate and professional training</h2>
+        <p>
+          For company secretarial work, intellectual property and HR roles. Organisations in {name} can also ask about
+          <a href="/corporate-training/">corporate training sessions for teams</a>.
+        </p>
+      </div>
+      <ul class="city-course-list">
+        {corporateCourses.map((course) => (
+          <li>
+            <a href={coursePath(course)}>{course.data.shortTitle}</a>
+            <span>{course.data.duration} · {course.data.modes.join(', ')}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section--soft city-section">
+    <div class="container city-narrow">
+      <h2>Tax and compliance context in {name}</h2>
+      {content.context.map((p) => <p>{p}</p>)}
+      {(content.fbrOffice || content.secpOffice) && (
+        <ul class="city-offices">
+          {content.fbrOffice && <li><strong>FBR:</strong> {content.fbrOffice}</li>}
+          {content.secpOffice && <li><strong>SECP:</strong> {name} has an SECP Company Registration Office, which handles company incorporation and corporate filings for the region.</li>}
+        </ul>
+      )}
+      <h3>Federal and provincial tax in {province.name}</h3>
+      <p>{province.taxNote}</p>
+    </div>
+  </section>
+
+  <section class="section city-section">
+    <div class="container">
+      <div class="city-head">
+        <h2>What practical skills will you develop?</h2>
+        <p>Hands-on tasks practised during PTCA courses.</p>
+      </div>
+      <ul class="chip-list city-skill-chips">
+        {skills.map((s) => <li class="chip" title={s.text}>{s.title}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section--soft city-section">
+    <div class="container city-two">
+      <div>
+        <h2>Who can join from {name}?</h2>
+        <p>{content.audience}</p>
+        <ul class="chip-list">
+          {audiences.map((a) => <li class="chip">{a}</li>)}
+        </ul>
+      </div>
+      <div>
+        <h2>How can students in {name} attend?</h2>
+        <p>{content.access}</p>
+        <ul class="city-modes">
+          <li class:list={[{ 'is-off': !content.campus }]}>
+            <strong>Physical</strong>
+            <span>{content.campus ? 'Classes at the PECHS campus, Karachi.' : 'Available only at the Karachi campus.'}</span>
+          </li>
+          <li><strong>Online</strong><span>Live classes you join from {name}.</span></li>
+          <li><strong>Hybrid</strong><span>{content.campus ? 'Mix campus and online sessions.' : 'Online study with optional in-person sessions in Karachi.'}</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section city-section">
+    <div class="container city-narrow">
+      <h2>What careers can tax training lead to?</h2>
+      <p>{content.careers}</p>
+      <p>
+        Outcomes depend on each learner's background and effort; no course can guarantee a job or salary.
+      </p>
+    </div>
+  </section>
+
+  <section class="section section--soft city-section" id="faq">
+    <div class="container city-narrow">
+      <h2>Frequently asked questions from {name}</h2>
+      <Accordion items={page.faqs.map((f) => ({ title: f.q, html: f.a }))} firstOpen />
+    </div>
+  </section>
+
+  <CtaBanner
+    title={`Start your tax career from ${name}`}
+    text="Talk to PTCA admissions about the next batch, timings and fees - or enrol online in a few minutes."
+    primaryLabel="Enrol now"
+    primaryHref="/enroll/"
+    whatsappMessage={waMessage}
+  />
+
+  <section class="section city-section">
+    <div class="container">
+      <div class="city-links">
+        <div>
+          <h2>Learn more</h2>
+          <ul>
+            <li><a href="/about/">About Prime Tax &amp; Corporate Academy</a></li>
+            <li><a href="/admissions/">Admissions process and requirements</a></li>
+            <li><a href="/contact/">Contact the admissions team</a></li>
+            <li><a href="/resources/how-to-file-income-tax-return-pakistan/">Guide: how to file an income tax return in Pakistan</a></li>
+            <li><a href="/calculators/income-tax/">Free income tax calculator</a></li>
+          </ul>
+        </div>
+        {page.nearby.length > 0 && (
+          <div>
+            <h2>Taxation training in nearby cities</h2>
+            <ul>
+              {page.nearby.map((c) => <li><a href={cityPath(c.slug)}>Taxation institute in {c.name}</a></li>)}
+            </ul>
+          </div>
+        )}
+        <div>
+          <h2>Across Pakistan</h2>
+          {page.towns.length > 0 && (
+            <p>
+              This page also serves learners in nearby {page.towns.length === 1 ? 'town' : 'towns'} such as{' '}
+              {page.towns.map((t) => t.name).join(', ')}.
+            </p>
+          )}
+          <p><a href="/taxation-training-pakistan/">See taxation training across Pakistan by province →</a></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <LatestPosts server:defer />
+</BaseLayout>

@@ -1,0 +1,115 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumbs from '@components/ui/Breadcrumbs.astro';
+import CtaBanner from '@components/ui/CtaBanner.astro';
+import { PROVINCES, PROVINCE_ORDER, cityPath } from '@data/cities';
+import { cityStatuses, getCityPages } from '@lib/cityPages';
+import { breadcrumbSchema, webPageSchema } from '@lib/schema';
+
+/**
+ * Crawlable location directory: every city in the national list, grouped by
+ * province. Cities with their own page link to it; other towns link to the
+ * nearest city page that serves them.
+ */
+const pages = getCityPages();
+const statuses = cityStatuses();
+
+const groups = PROVINCE_ORDER.map((id) => {
+  const inProvince = statuses.filter((s) => s.city.province === id);
+  const hubs = pages.filter((p) => p.city.province === id);
+  const served = inProvince.filter((s) => s.status === 'served-by-hub');
+  const others = inProvince.filter((s) => s.status === 'pending-content' || s.status === 'pending-hub');
+  return { province: PROVINCES[id], hubs, served, others, total: inProvince.length };
+});
+
+const path = '/taxation-training-pakistan/';
+const title = 'Taxation Training Across Pakistan | PTCA';
+const description =
+  'Find PTCA taxation and corporate courses for your city. Campus classes in Karachi; live online and hybrid learning for students across Pakistan.';
+
+const crumbs = [
+  { name: 'Home', path: '/' },
+  { name: 'Taxation Training Across Pakistan', path },
+];
+---
+
+<BaseLayout
+  seo={{ title, bareTitle: true, description, canonical: path }}
+  schemaNodes={[webPageSchema({ path, name: title, description }), breadcrumbSchema(crumbs)]}
+>
+  <section class="city-hero">
+    <div class="container">
+      <Breadcrumbs items={crumbs} />
+      <div class="city-hero__single">
+        <span class="city-hero__eyebrow">Locations</span>
+        <h1>Taxation Training Across Pakistan</h1>
+        <p class="city-hero__lead">
+          Prime Tax &amp; Corporate Academy teaches practical income tax, sales tax, tax litigation and corporate law.
+          The physical campus is in Karachi; students in every other city join through live online or hybrid
+          classes. Choose your city to see what applies to you.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <nav class="loc-jump" aria-label="Jump to province">
+        {groups.map((g) => <a href={`#${g.province.id}`}>{g.province.name}</a>)}
+      </nav>
+
+      {groups.map((g) => (
+        <section class="loc-province" id={g.province.id} aria-labelledby={`h-${g.province.id}`}>
+          <div class="loc-province__head">
+            <h2 id={`h-${g.province.id}`}>Taxation training in {g.province.name}</h2>
+            <p>{g.total} {g.total === 1 ? 'city' : 'cities and towns'} · services tax: {g.province.servicesTaxAuthority}</p>
+          </div>
+
+          {g.hubs.length > 0 && (
+            <ul class="loc-hubs">
+              {g.hubs.map((p) => (
+                <li>
+                  <a href={p.path}>
+                    <strong>{p.city.name}</strong>
+                    <span>{p.content.campus ? 'Campus · physical, online & hybrid' : 'Online & hybrid'}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          {g.served.length > 0 && (
+            <div class="loc-served">
+              <h3>Other cities and towns in {g.province.name}</h3>
+              <ul>
+                {g.served.map((s) => (
+                  <li>
+                    <a href={s.hubPath!} title={`Covered on the ${s.city.hub.replace(/-/g, ' ')} page`}>{s.city.name}</a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {g.others.length > 0 && (
+            <p class="loc-others">
+              Also served online: {g.others.map((s) => s.city.name).join(', ')}.
+            </p>
+          )}
+        </section>
+      ))}
+
+      <p class="loc-note">
+        PTCA does not operate branches outside Karachi. City pages explain local tax context and how learners in
+        each city can attend; they do not imply a local office.
+      </p>
+    </div>
+  </section>
+
+  <CtaBanner
+    title="Not sure which course fits you?"
+    text="Tell admissions your city and background, and they will suggest a course and batch."
+    primaryLabel="Contact admissions"
+    primaryHref="/contact/"
+  />
+</BaseLayout>

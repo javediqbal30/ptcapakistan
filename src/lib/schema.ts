@@ -56,6 +56,32 @@ export function organizationSchema(): JsonLd {
   return node;
 }
 
+/**
+ * WebPage node for landing pages. `about` points at the organisation; a
+ * city in `spatialCoverage` describes who the page is for - it does NOT
+ * claim a branch or address there.
+ */
+export function webPageSchema(page: {
+  path: string;
+  name: string;
+  description: string;
+  cityName?: string;
+}): JsonLd {
+  return {
+    '@type': 'WebPage',
+    '@id': `${absoluteUrl(page.path)}#webpage`,
+    url: absoluteUrl(page.path),
+    name: page.name,
+    description: page.description,
+    isPartOf: { '@id': WEBSITE_ID },
+    about: { '@id': ORG_ID },
+    inLanguage: 'en-PK',
+    ...(page.cityName
+      ? { spatialCoverage: { '@type': 'City', name: page.cityName, containedInPlace: { '@type': 'Country', name: 'Pakistan' } } }
+      : {}),
+  };
+}
+
 export function websiteSchema(): JsonLd {
   return {
     '@type': 'WebSite',

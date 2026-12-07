@@ -1,0 +1,17 @@
+{
+  "generatedAt": "2026-12-07T08:15:14.959Z",
+  "totalCitiesProvided": 168,
+  "totalCitiesProcessed": 168,
+  "pagesPublished": 35,
+  "citiesConsolidatedIntoHubs": 133,
+  "plannedHubsPendingReview": [],
+  "titlesOverLimit": 0,
+  "descriptionsOverLimit": 0,
+  "maxPairSimilarity": {
+    "a": "/taxation-institute-in-dera-ismail-khan/",
+    "b": "/taxation-institute-in-kohat/",
+    "sim": 0.725
+  },
+  "failures": [],
+  "warnings": []
+}

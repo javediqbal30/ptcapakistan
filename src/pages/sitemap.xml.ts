@@ -3,6 +3,7 @@ import { SITE } from '@data/site';
 import { CALCULATORS } from '@data/calculators';
 import { getPublishedCourses, getPublishedMentors, getPublishedPosts } from '@lib/content';
 import { getPosts } from '@lib/sanity';
+import { getCityPages } from '@lib/cityPages';
 
 // Generated on request so newly published Sanity posts are listed at once.
 export const prerender = false;
@@ -74,6 +75,12 @@ export const GET: APIRoute = async () => {
     }
   } catch (err) {
     console.error('[sitemap] Error fetching mentors:', err);
+  }
+
+  // Location directory + published city landing pages (validated, indexable only).
+  entries.push({ url: '/taxation-training-pakistan/', priority: 0.7, changefreq: 'monthly' });
+  for (const page of getCityPages()) {
+    entries.push({ url: page.path, priority: 0.7, changefreq: 'monthly' });
   }
 
   // 4. Content collection resources/articles
