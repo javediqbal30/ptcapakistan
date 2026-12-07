@@ -27,6 +27,8 @@ export default defineConfig({
     // Dev only: the workerd runtime crashes on this Windows machine. The code
     // reads process.env (see scripts/preload-env.mjs), not Cloudflare bindings.
     platformProxy: { enabled: false },
+    // Serves Sanity Studio deep links (/studio/...) before Astro routing.
+    workerEntryPoint: { path: 'src/worker.ts' },
   }),
 
   build: {
