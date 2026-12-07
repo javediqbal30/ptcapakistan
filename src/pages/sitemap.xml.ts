@@ -4,6 +4,9 @@ import { CALCULATORS } from '@data/calculators';
 import { getPublishedCourses, getPublishedMentors, getPublishedPosts } from '@lib/content';
 import { getPosts } from '@lib/sanity';
 
+// Generated on request so newly published Sanity posts are listed at once.
+export const prerender = false;
+
 interface SitemapEntry {
   url: string;
   priority: number;
@@ -96,7 +99,7 @@ export const GET: APIRoute = async () => {
         url: `/blog/${bp.slug}/`,
         priority: 0.8,
         changefreq: 'weekly',
-        lastmod: bp.publishedAt ? new Date(bp.publishedAt).toISOString().split('T')[0] : today,
+        lastmod: bp.updatedAt || bp.publishedAt ? new Date(bp.updatedAt || bp.publishedAt).toISOString().split('T')[0] : today,
       });
     }
   } catch (err) {

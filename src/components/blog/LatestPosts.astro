@@ -1,0 +1,46 @@
+---
+import PostCard from '@components/blog/PostCard.astro';
+import SectionHead from '@components/ui/SectionHead.astro';
+import { getPosts, type BlogPostSummary } from '@lib/sanity';
+
+/**
+ * Latest 3 blog posts from Sanity.
+ *
+ * Used as a server island (`<LatestPosts server:defer />`) on static pages:
+ * the page itself stays prerendered, while this block is fetched from the
+ * Worker on each visit, so newly published posts show up immediately.
+ */
+interface Props {
+  limit?: number;
+}
+
+const { limit = 3 } = Astro.props;
+
+let posts: BlogPostSummary[] = [];
+try {
+  posts = await getPosts(limit);
+} catch (err) {
+  console.error('[LatestPosts] Sanity fetch failed', err);
+}
+
+Astro.response.headers.set('Cache-Control', 'public, max-age=60, s-maxage=60');
+---
+
+{posts.length > 0 && (
+  <section class="section section--soft latest-posts">
+    <div class="container">
+      <SectionHead
+        eyebrow="From the blog"
+        title="Practical guidance on Pakistan tax & compliance"
+        lead="Written and reviewed by practising professionals."
+        align="center"
+      />
+      <div class="post-grid">
+        {posts.map((post) => <PostCard post={post} headingLevel={3} />)}
+      </div>
+      <p style="text-align:center; margin-top:var(--space-7);">
+        <a class="btn btn--outline" href="/blog/">View all articles</a>
+      </p>
+    </div>
+  </section>
+)}

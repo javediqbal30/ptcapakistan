@@ -60,7 +60,37 @@ function renderTable(value: any): string {
   const bodyHtml = `<tbody>${rest
     .map((row) => `<tr>${toCells(row, 'td')}</tr>`)
     .join('')}</tbody>`;
-  return `<table>${caption}${headHtml}${bodyHtml}</table>`;
+  const label = escape(value?.caption || 'Data table');
+  // Wrapper scrolls horizontally on phones instead of breaking the layout.
+  return `<div class="table-wrap" tabindex="0" role="region" aria-label="${label}"><table>${caption}${headHtml}${bodyHtml}</table></div>`;
+}
+
+/** Hostnames that count as this site: links to them are internal. */
+const SITE_HOSTS = new Set(['ptcapakistan.pk', 'www.ptcapakistan.pk']);
+
+/**
+ * Editors often paste full URLs (https://ptcapakistan.pk/courses/...). Those
+ * are internal links: render them as site-relative paths that open in the same
+ * tab, so readers stay on the site and search engines see internal linking.
+ */
+export function resolveLink(raw: unknown): { href: string; internal: boolean } {
+  const value = typeof raw === 'string' ? raw.trim() : '';
+  if (!value) return { href: '#', internal: true };
+  if (/^(mailto:|tel:)/i.test(value)) return { href: value, internal: false };
+  if (value.startsWith('#') || (value.startsWith('/') && !value.startsWith('//'))) {
+    return { href: value, internal: true };
+  }
+  try {
+    const url = new URL(value.startsWith('//') ? `https:${value}` : value);
+    if (SITE_HOSTS.has(url.hostname.toLowerCase())) {
+      return { href: `${url.pathname}${url.search}${url.hash}` || '/', internal: true };
+    }
+    return { href: url.toString(), internal: false };
+  } catch {
+    if (/^www\./i.test(value)) return resolveLink(`https://${value}`);
+    // Bare paths such as "courses/abc" are site paths.
+    return { href: `/${value.replace(/^\/+/, '')}`, internal: true };
+  }
 }
 
 export function renderBody(body: unknown): string {
@@ -76,10 +106,11 @@ export function renderBody(body: unknown): string {
       },
       marks: {
         link: ({ children, value }) => {
-          const href = value?.href ?? '#';
-          const external = value?.blank || /^https?:\/\//i.test(href);
-          const attrs = external ? ' target="_blank" rel="noopener noreferrer"' : '';
-          return `<a href="${escape(href)}"${attrs}>${children}</a>`;
+          const { href, internal } = resolveLink(value?.href);
+          if (internal) {
+            return `<a class="link-internal" href="${escape(href)}">${children}</a>`;
+          }
+          return `<a class="link-external" href="${escape(href)}" target="_blank" rel="noopener noreferrer">${children}<span class="sr-only"> (opens in a new tab)</span></a>`;
         },
       },
       types: {
