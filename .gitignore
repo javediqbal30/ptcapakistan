@@ -31,3 +31,8 @@ Thumbs.db
 # Generated caches
 .swc/
 .eslintcache
+
+# Local Cloudflare / Sanity tooling state
+.wrangler/
+studio/.sanity/
+studio/dist/
