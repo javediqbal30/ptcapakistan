@@ -1,6 +1,7 @@
 import { defineType, defineField, defineArrayMember } from 'sanity';
 import { ThListIcon } from '@sanity/icons';
 import { TableInput } from '../components/TableInput';
+import { TableBlock } from '../components/TableBlock';
 
 /**
  * Sanity data model for the PTCA blog.
@@ -124,6 +125,8 @@ export const post = defineType({
           title: 'Table',
           type: 'object',
           icon: ThListIcon,
+          // Show and edit the full table right inside the article editor.
+          components: { block: TableBlock },
           fields: [
             {
               name: 'rows',

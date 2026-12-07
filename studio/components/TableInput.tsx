@@ -1,5 +1,5 @@
-import { useCallback, useMemo, useState, type ClipboardEvent, type KeyboardEvent } from 'react';
-import { set, unset, type ArrayOfObjectsInputProps } from 'sanity';
+import { useCallback, useMemo, useRef, useState, type ClipboardEvent, type KeyboardEvent } from 'react';
+import { set, unset, type ArrayOfObjectsInputProps, type PatchArg, type PatchEvent } from 'sanity';
 import { Box, Button, Card, Flex, Grid, Stack, Text, TextInput, Tooltip } from '@sanity/ui';
 import { AddIcon, CloseIcon, TrashIcon } from '@sanity/icons';
 
@@ -34,9 +34,22 @@ const makeRow = (cols: number, cells: string[] = []): Row & { cells: string[] } 
 });
 const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, Math.round(n) || min));
 
+/** Field input used inside the table's dialog. */
 export function TableInput(props: ArrayOfObjectsInputProps) {
+  return <TableEditor value={props.value as Row[] | undefined} onChange={props.onChange} readOnly={props.readOnly} />;
+}
+
+export interface TableEditorProps {
+  value: Row[] | undefined;
+  /** Receives patches relative to the `rows` array. */
+  onChange: (patch: PatchArg | PatchEvent) => void;
+  readOnly?: boolean;
+}
+
+export function TableEditor(props: TableEditorProps) {
   const { onChange, readOnly } = props;
-  const rows = (props.value as Row[] | undefined) ?? [];
+  const rows = props.value ?? [];
+  const rootRef = useRef<HTMLDivElement>(null);
   const colCount = useMemo(() => Math.max(0, ...rows.map((r) => r.cells?.length ?? 0)), [rows]);
 
   const [hover, setHover] = useState<{ r: number; c: number } | null>(null);
@@ -124,7 +137,7 @@ export function TableInput(props: ArrayOfObjectsInputProps) {
     const target = rowIndex + 1;
     if (target >= rows.length) addRow();
     requestAnimationFrame(() => {
-      document.querySelector<HTMLInputElement>(`[data-cell="${target}-${colIndex}"]`)?.focus();
+      rootRef.current?.querySelector<HTMLInputElement>(`[data-cell="${target}-${colIndex}"]`)?.focus();
     });
   };
 
@@ -133,7 +146,7 @@ export function TableInput(props: ArrayOfObjectsInputProps) {
     const pr = hover ? hover.r + 1 : sizeRows;
     const pc = hover ? hover.c + 1 : sizeCols;
     return (
-      <Card padding={4} radius={3} border tone="transparent">
+      <Card ref={rootRef} padding={4} radius={3} border tone="transparent">
         <Stack space={4}>
           <Stack space={2}>
             <Text size={2} weight="semibold">Create a table</Text>
@@ -226,7 +239,7 @@ export function TableInput(props: ArrayOfObjectsInputProps) {
   // ---------------------------------------------------------------- editor
   const cellStyle = { padding: 2, verticalAlign: 'top' as const };
   return (
-    <Stack space={3}>
+    <Stack ref={rootRef} space={3}>
       <Flex gap={2} wrap="wrap" align="center">
         <Button icon={AddIcon} text="Add row" mode="ghost" disabled={readOnly} onClick={() => addRow()} />
         <Button icon={AddIcon} text="Add column" mode="ghost" disabled={readOnly || colCount >= MAX_COLS} onClick={() => addColumn()} />
