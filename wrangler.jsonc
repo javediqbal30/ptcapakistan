@@ -15,6 +15,6 @@
   // Admissions lead sheet (Apps Script web app). Not secret on its own: the
   // script rejects requests without GOOGLE_SHEETS_SECRET (a Worker secret).
   "vars": {
-    "GOOGLE_SHEETS_WEBHOOK_URL": "https://script.google.com/macros/s/AKfycbwJH4srMggZnbmj5JAw3ZbmM12GQrusaaUl9v3CR3S1Fa-5kFTqj2Atu7guMNyo7rak/exec"
+    "GOOGLE_SHEETS_DEFAULT_URL": "https://script.google.com/macros/s/AKfycbwJH4srMggZnbmj5JAw3ZbmM12GQrusaaUl9v3CR3S1Fa-5kFTqj2Atu7guMNyo7rak/exec"
   }
 }

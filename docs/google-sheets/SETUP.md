@@ -28,7 +28,7 @@ Variables and Secrets → Add** (type **Secret**):
 
 | Name | Value |
 |---|---|
-| `GOOGLE_SHEETS_WEBHOOK_URL` | already set in `wrangler.jsonc` (`vars`); change it there if you redeploy the script as a new web app |
+| `GOOGLE_SHEETS_WEBHOOK_URL` | optional: a default is set in `wrangler.jsonc` as `GOOGLE_SHEETS_DEFAULT_URL`; add this secret only to override it |
 | `GOOGLE_SHEETS_SECRET` | the same value as `SECRET` in step 1.3 |
 
 Save and deploy. No code change or rebuild is needed.

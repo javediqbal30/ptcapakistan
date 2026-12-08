@@ -21,7 +21,7 @@ const read = (env: Env, key: string): string | undefined => {
 };
 
 export function isSheetConfigured(env: Env): boolean {
-  return Boolean(read(env, 'GOOGLE_SHEETS_WEBHOOK_URL') && read(env, 'GOOGLE_SHEETS_SECRET'));
+  return Boolean((read(env, 'GOOGLE_SHEETS_WEBHOOK_URL') ?? read(env, 'GOOGLE_SHEETS_DEFAULT_URL')) && read(env, 'GOOGLE_SHEETS_SECRET'));
 }
 
 /** Human label for the form that produced the lead. */
@@ -33,7 +33,8 @@ function formLabel(record: LeadRecord): string {
 const str = (v: unknown): string => (typeof v === 'string' ? v : v == null ? '' : String(v));
 
 export async function appendLeadToSheet(record: LeadRecord, env: Env): Promise<SheetResult> {
-  const url = read(env, 'GOOGLE_SHEETS_WEBHOOK_URL');
+  // A dashboard secret overrides the default URL committed in wrangler.jsonc.
+  const url = read(env, 'GOOGLE_SHEETS_WEBHOOK_URL') ?? read(env, 'GOOGLE_SHEETS_DEFAULT_URL');
   const secret = read(env, 'GOOGLE_SHEETS_SECRET');
   if (!url || !secret) return { ok: false, reason: 'not-configured' };
 
