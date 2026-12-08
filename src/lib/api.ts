@@ -6,6 +6,7 @@ import {
   type LeadSource,
   type NormalisedLead,
 } from './leads';
+import { appendLeadToSheet } from './sheets';
 
 /**
  * Shared plumbing for the lead endpoints.
@@ -85,9 +86,15 @@ export function createLeadHandler(source: LeadSource): APIRoute {
       return text('Unexpected error', 500);
     }
 
-    const result = await insertLead(record);
+    // Save to Neon and copy to the admissions Google Sheet in parallel, so the
+    // sheet adds no extra wait. The lead counts as received if either succeeds.
+    const [result, sheet] = await Promise.all([insertLead(record), appendLeadToSheet(record, workerEnv)]);
 
-    if (result.ok) return ok(request);
+    if (!sheet.ok && sheet.reason === 'failed') {
+      console.error(`[leads] Google Sheet append failed source=${source}`, sheet.error ?? '');
+    }
+
+    if (result.ok || sheet.ok) return ok(request);
 
     // Database unreachable or unset. Log it for the operator, but do not lose
     // the lead: the caller surfaces WhatsApp as the fallback route to admissions.

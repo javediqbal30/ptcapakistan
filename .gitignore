@@ -36,3 +36,4 @@ Thumbs.db
 .wrangler/
 studio/.sanity/
 studio/dist/
+.dev.vars
