@@ -114,7 +114,11 @@ export function createLeadHandler(source: LeadSource): APIRoute {
     const sheetError = !sheet.ok && sheet.reason === 'failed' ? (sheet.error ?? '').slice(0, 60) : '';
     failure.headers.set(
       'X-Lead-Diagnostics',
-      `db=${result.reason}; sheet=${sheet.ok ? 'ok' : sheet.reason}${sheetError ? ` (${sheetError.replace(/[^\w .:-]/g, '')})` : ''}`,
+      `db=${result.reason}; sheet=${sheet.ok ? 'ok' : sheet.reason}${sheetError ? ` (${sheetError.replace(/[^\w .:-]/g, '')})` : ''}; ` +
+        // Which settings exist (yes/no only, never values) and where they came from.
+        `has=${['DATABASE_URL', 'GOOGLE_SHEETS_DEFAULT_URL', 'GOOGLE_SHEETS_WEBHOOK_URL', 'GOOGLE_SHEETS_SECRET']
+          .map((k) => `${k}:${workerEnv?.[k] ? 'env' : process.env[k] ? 'proc' : 'no'}`)
+          .join(',')}; runtime=${workerEnv ? 'yes' : 'no'}`,
     );
     return failure;
   };
