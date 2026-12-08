@@ -8,5 +8,8 @@
     "binding": "ASSETS",
     "directory": "./dist"
   },
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
+  // Keep variables set in the Cloudflare dashboard (DATABASE_URL, Google Sheets)
+  // when CI runs `wrangler deploy`; without this, plain-text vars are wiped.
+  "keep_vars": true
 }
