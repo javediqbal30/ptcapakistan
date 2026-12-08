@@ -103,12 +103,20 @@ export function createLeadHandler(source: LeadSource): APIRoute {
       result.error ?? '',
     );
 
-    return text(
+    const failure = text(
       result.reason === 'not-configured'
         ? 'Database not configured. Please reach us on WhatsApp.'
         : 'Could not save your submission. Please try again or contact us on WhatsApp.',
       503,
     );
+    // Status codes only (no secrets or lead data) so the operator can see
+    // which store failed without opening Worker logs.
+    const sheetError = !sheet.ok && sheet.reason === 'failed' ? (sheet.error ?? '').slice(0, 60) : '';
+    failure.headers.set(
+      'X-Lead-Diagnostics',
+      `db=${result.reason}; sheet=${sheet.ok ? 'ok' : sheet.reason}${sheetError ? ` (${sheetError.replace(/[^\w .:-]/g, '')})` : ''}`,
+    );
+    return failure;
   };
 }
 
