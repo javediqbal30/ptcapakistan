@@ -4,9 +4,14 @@ import { SITE, telHref, mailHref} from '@data/site';
 import { getPublishedCourses, coursePath } from '@lib/content';
 import Icon from '@components/ui/Icon.astro';
 import Logo from '@components/ui/Logo.astro';
+import AnnouncementMarquee from '@components/layout/AnnouncementMarquee.astro';
 
 const courses = await getPublishedCourses();
 const byId = new Map(courses.map((c) => [c.id, c]));
+
+const NOTICE_LABEL = 'Important Notice – Institute Status & Certification:';
+const NOTICE_MESSAGE =
+  'Prime Tax & Corporate Academy (PTCA) is an independent private educational and training institute and is not affiliated with or accredited by any government body. All certificates awarded upon successful completion of our programs are issued by PTCA itself and are not issued, awarded, or endorsed by FBR, SECP, IPO Pakistan, or any other government authority.';
 
 /** Current path with trailing slash, used for active/aria-current states. */
 const pathname = Astro.url.pathname;
@@ -15,6 +20,11 @@ const isActive = (href: string) =>
 ---
 
 <div class="topbar">
+  <AnnouncementMarquee
+    label={NOTICE_LABEL}
+    message={NOTICE_MESSAGE}
+    ariaLabel="Important Notice – Institute Status & Certification"
+  />
   <div class="container topbar__inner">
     <ul class="topbar__list">
       <li>

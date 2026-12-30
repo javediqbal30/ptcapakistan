@@ -1,0 +1,201 @@
+---
+interface Props {
+  label?: string;
+  message: string;
+  separator?: string;
+  ariaLabel?: string;
+  /** Seconds per full marquee loop on desktop (tablet/mobile scale smoothly via CSS). */
+  duration?: number;
+}
+
+const {
+  label,
+  message,
+  separator = '•',
+  ariaLabel = 'Announcement',
+  duration = 42,
+} = Astro.props;
+---
+
+<div
+  class="topbar-marquee"
+  role="region"
+  aria-label={ariaLabel}
+  style={`--marquee-duration: ${duration}s;`}
+>
+  <div class="topbar-marquee__track">
+    <div class="topbar-marquee__group">
+      <span class="topbar-marquee__item">
+        <span class="topbar-marquee__dot" aria-hidden="true"></span>
+        {label && <strong class="topbar-marquee__label">{label}</strong>}
+        <span class="topbar-marquee__text">{message}</span>
+        <span class="topbar-marquee__sep" aria-hidden="true">{separator}</span>
+      </span>
+    </div>
+    <div class="topbar-marquee__group topbar-marquee__group--dup" aria-hidden="true">
+      <span class="topbar-marquee__item">
+        <span class="topbar-marquee__dot" aria-hidden="true"></span>
+        {label && <strong class="topbar-marquee__label">{label}</strong>}
+        <span class="topbar-marquee__text">{message}</span>
+        <span class="topbar-marquee__sep" aria-hidden="true">{separator}</span>
+      </span>
+    </div>
+  </div>
+</div>
+
+<style>
+  .topbar-marquee {
+    position: relative;
+    width: 100%;
+    max-width: 100%;
+    overflow: hidden;
+    background: rgba(0, 0, 0, 0.3);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    padding-block: 0.42rem;
+    font-size: var(--fs-2xs);
+    line-height: 1.35;
+    color: #e6edf2;
+    /* Subtle edge fade so scrolling text enters and exits cleanly */
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent 0%,
+      #000 28px,
+      #000 calc(100% - 28px),
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      to right,
+      transparent 0%,
+      #000 28px,
+      #000 calc(100% - 28px),
+      transparent 100%
+    );
+  }
+
+  .topbar-marquee__track {
+    display: flex;
+    width: max-content;
+    will-change: transform;
+    animation: topbar-marquee-scroll var(--marquee-duration, 42s) linear infinite;
+  }
+
+  .topbar-marquee:hover .topbar-marquee__track,
+  .topbar-marquee:focus-within .topbar-marquee__track {
+    animation-play-state: paused;
+  }
+
+  .topbar-marquee__group {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  .topbar-marquee__item {
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+    font-weight: var(--weight-medium);
+    letter-spacing: 0.01em;
+    color: #edf2f6;
+  }
+
+  .topbar-marquee__dot {
+    width: 6px;
+    height: 6px;
+    flex-shrink: 0;
+    border-radius: var(--radius-pill);
+    background: var(--gold);
+    box-shadow: 0 0 0 2.5px rgba(201, 162, 39, 0.25);
+    margin-right: 0.55rem;
+  }
+
+  .topbar-marquee__label {
+    color: #f6e3a1;
+    font-weight: var(--weight-semibold);
+    margin-right: 0.4rem;
+  }
+
+  .topbar-marquee__sep {
+    display: inline-block;
+    color: rgba(255, 255, 255, 0.35);
+    padding-inline: 1.75rem;
+    font-weight: var(--weight-regular);
+  }
+
+  @keyframes topbar-marquee-scroll {
+    0% {
+      transform: translate3d(0, 0, 0);
+    }
+    100% {
+      transform: translate3d(-50%, 0, 0);
+    }
+  }
+
+  @media (max-width: 1024px) {
+    .topbar-marquee__track {
+      animation-duration: 38s;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .topbar-marquee {
+      padding-block: 0.4rem;
+      font-size: 0.72rem;
+      -webkit-mask-image: linear-gradient(
+        to right,
+        transparent 0%,
+        #000 16px,
+        #000 calc(100% - 16px),
+        transparent 100%
+      );
+      mask-image: linear-gradient(
+        to right,
+        transparent 0%,
+        #000 16px,
+        #000 calc(100% - 16px),
+        transparent 100%
+      );
+    }
+
+    .topbar-marquee__track {
+      animation-duration: 35s;
+    }
+
+    .topbar-marquee__sep {
+      padding-inline: 1.25rem;
+    }
+  }
+
+  /* Accessibility: stop motion and show the full notice statically. */
+  @media (prefers-reduced-motion: reduce) {
+    .topbar-marquee {
+      -webkit-mask-image: none;
+      mask-image: none;
+      padding: 0.45rem var(--gutter);
+    }
+
+    .topbar-marquee__track {
+      width: 100%;
+      animation: none;
+      transform: none;
+      justify-content: center;
+    }
+
+    .topbar-marquee__group--dup,
+    .topbar-marquee__sep {
+      display: none;
+    }
+
+    .topbar-marquee__item {
+      display: inline;
+      white-space: normal;
+      text-align: center;
+    }
+
+    .topbar-marquee__dot {
+      display: inline-block;
+      vertical-align: middle;
+      margin-bottom: 1px;
+    }
+  }
+</style>

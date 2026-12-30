@@ -9,7 +9,6 @@
   color: #b9c6cf;
   font-size: var(--fs-2xs);
   line-height: 1.2;
-  padding-block: 0.15rem;
 }
 
 .topbar__inner {
@@ -18,7 +17,7 @@
   justify-content: space-between;
   gap: var(--space-3);
   min-height: 0;
-  padding-block: 0.3rem;
+  padding-block: 0.35rem;
 }
 
 .topbar a {
@@ -64,7 +63,7 @@
 }
 
 @media (max-width: 860px) {
-  .topbar {
+  .topbar__inner {
     display: none;
   }
 }
